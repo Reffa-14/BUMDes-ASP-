@@ -16,11 +16,11 @@
       <h2>Transparansi Usaha &amp;<br>Kesejahteraan Warga Desa.</h2>
       <p>Digitalisasi operasional Badan Usaha Milik Desa yang adaptif, aman, dan selaras penuh dengan tata kelola Kemendesa PDTT.</p>
       <div class="note">
-        <b>Audit Trail Multi-Entitas</b>
-        <p>Pencatatan real-time memvalidasi pembukuan kas, inventaris aset lumbung, dan dividen desa tanpa celah manipulasi ledger.</p>
+        <b>Riwayat Audit Antar-Unit</b>
+        <p>Pencatatan langsung memvalidasi pembukuan kas, inventaris aset lumbung, dan dividen desa tanpa celah manipulasi data.</p>
       </div>
     </div>
-    <div class="auth-meta"><span>Sistem v3.4.2 Production</span><span>Node Terisolasi Aman</span></div>
+    <div class="auth-meta"><span>Sistem Informasi Desa</span><span>Data Terlindungi</span></div>
   </section>
 
   <section class="auth-right">
@@ -32,7 +32,7 @@
       @if (session('status'))
         <div class="notice" role="alert">{{ session('status') }}</div>
       @endif
-      <div class="eyebrow"><strong>Autentikasi Akun</strong><span>T.A. {{ date('Y') }} Semester I</span></div>
+      <div class="eyebrow"><strong>Autentikasi Akun</strong></div>
       <h1>Selamat Datang</h1>
       <p class="lead">Pilih tingkatan wewenang dan masukkan kredensial untuk sinkronisasi konsensus desa.</p>
 

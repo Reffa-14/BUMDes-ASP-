@@ -68,7 +68,7 @@
             <!-- Secondary Quick Actions -->
             <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
-                <span>Daftar Transaksi ({{ $summary['volume_transaksi'] }})</span>
+                <span>Daftar Transaksi ({{ $summary['total_transaksi'] }})</span>
             </a>
             <a href="{{ route('laporan-laba-rugi') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
@@ -227,7 +227,7 @@
                 <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">{{ $summary['volume_transaksi'] }} <span class="text-body-md font-body-md text-on-surface-variant">Entri Buku</span></div>
                 <div class="flex items-center gap-1.5 pt-1">
                     <span class="inline-flex items-center text-label-sm font-label-sm text-[#A37835] bg-[#C79B58]/15 px-2 py-0.5 rounded-full">
-                        {{ $summary['void_terkoreksi'] }} Void Terkoreksi
+                        {{ $summary['void_terkoreksi'] }} Pembatalan Terkoreksi
                     </span>
                     <span class="text-caption font-caption text-outline">Semua Berbuku</span>
                 </div>
@@ -297,7 +297,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-headline-sm font-headline-sm text-on-surface">Performa Unit Usaha</h2>
-                    <p class="text-caption font-caption text-outline">Realisasi perputaran kas bulan Oktober 2024</p>
+                    <p class="text-caption font-caption text-outline">Realisasi perputaran kas periode {{ $monthLabel }}</p>
                 </div>
                 <span class="material-symbols-outlined text-outline text-[22px]">storefront</span>
             </div>
@@ -348,7 +348,7 @@
                 </div>
             </div>
             <a class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-body-semibold text-body-semibold transition-colors" href="{{ route('transaksi-keuangan.index') }}">
-                <span>Lihat Semua {{ $summary['volume_transaksi'] }} Transaksi</span>
+                <span>Lihat Semua {{ $summary['total_transaksi'] }} Transaksi</span>
                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
         </div>
@@ -403,8 +403,8 @@
                                 </div>
                             </td>
                             <td class="px-space-md text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Void' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Void' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
                                     {{ $trx['status'] }}
                                 </span>
                             </td>

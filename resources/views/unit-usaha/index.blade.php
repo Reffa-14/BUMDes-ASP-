@@ -129,6 +129,7 @@
             <div class="relative flex-1 md:flex-none">
                 <select class="w-full md:w-44 h-11 px-3 bg-surface-container-low font-body-md text-body-md text-on-surface rounded-lg appearance-none cursor-pointer pr-9 focus:outline-none focus:bg-surface-container-lowest transition-all"
                         id="categoryFilter"
+                        data-filter-select
                         onchange="filterTable()">
                     <option value="all">Semua Kategori Usaha</option>
                     <option value="Air Bersih">Air Bersih</option>
@@ -144,6 +145,7 @@
             <div class="relative flex-1 md:flex-none">
                 <select class="w-full md:w-40 h-11 px-3 bg-surface-container-low font-body-md text-body-md text-on-surface rounded-lg appearance-none cursor-pointer pr-9 focus:outline-none focus:bg-surface-container-lowest transition-all"
                         id="statusFilter"
+                        data-filter-select
                         onchange="filterTable()">
                     <option value="all">Semua Status</option>
                     <option value="aktif">Aktif</option>
@@ -311,20 +313,20 @@
                 <h3 class="font-title-md text-title-md text-on-surface">Aturan Sistem &amp; Kebijakan Unit Usaha</h3>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant mb-4">
-                Prinsip integritas data multi-tenant dan isolasi operasional BUMDes menjamin kepatuhan audit pembukuan desa.
+                Prinsip keutuhan data dan pemisahan operasional antar-BUMDes menjamin kepatuhan audit pembukuan desa.
             </p>
             <div class="space-y-3">
                 <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
                     <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
                     <div class="flex flex-col">
-                        <span class="font-body-semibold text-body-semibold text-on-surface">Isolasi Nama Unit Unik</span>
-                        <span class="font-caption text-caption text-on-surface-variant">Nama unit unik dalam satu BUMDes (terisolasi per tenant) guna mencegah tumpang tindih pembukuan jurnal umum dan pembebanan anggaran.</span>
+                        <span class="font-body-semibold text-body-semibold text-on-surface">Nama Unit Harus Unik</span>
+                        <span class="font-caption text-caption text-on-surface-variant">Nama unit unik dalam satu BUMDes (terpisah per BUMDes) guna mencegah tumpang tindih pembukuan jurnal umum dan pembebanan anggaran.</span>
                     </div>
                 </div>
                 <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
                     <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
                     <div class="flex flex-col">
-                        <span class="font-body-semibold text-body-semibold text-on-surface">Integritas Audit Log Tanpa Hard Delete</span>
+                        <span class="font-body-semibold text-body-semibold text-on-surface">Audit Log Tidak Dapat Dihapus</span>
                         <span class="font-caption text-caption text-on-surface-variant">Unit nonaktif tidak muncul pada pilihan transaksi kas baru, namun riwayat transaksi masa lalu tetap utuh dan tersimpan aman di audit log.</span>
                     </div>
                 </div>
@@ -332,7 +334,7 @@
                     <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
                     <div class="flex flex-col">
                         <span class="font-body-semibold text-body-semibold text-on-surface">Otomasi Sinkronisasi Finansial</span>
-                        <span class="font-caption text-caption text-on-surface-variant">Unit yang berhasil dibuat langsung otomatis tersedia pada form transaksi keuangan kasir &amp; buku besar tanpa perlu konfigurasi teknis lanjutan.</span>
+                        <span class="font-caption text-caption text-on-surface-variant">Unit yang berhasil dibuat langsung otomatis tersedia pada form transaksi keuangan kasir &amp; buku besar tanpa perlu pengaturan tambahan.</span>
                     </div>
                 </div>
             </div>

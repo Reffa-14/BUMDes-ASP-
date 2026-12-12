@@ -20,7 +20,7 @@
                 <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant uppercase tracking-wider">Modul Operasional</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Kelola entitas pendukung aktivitas operasional seperti basis data pelanggan langganan, master komoditas produk, dan katalog tarif layanan terdistribusi per unit usaha.
+                Kelola entitas pendukung aktivitas operasional seperti data pelanggan langganan, master komoditas produk, dan katalog tarif layanan terdistribusi per unit usaha.
             </p>
         </div>
 
@@ -31,7 +31,8 @@
                 <div class="flex flex-col text-left pr-2">
                     <span class="font-caption text-[11px] text-outline uppercase tracking-wider leading-none">Unit Usaha Terpilih</span>
                     <select class="bg-transparent font-title-md text-title-md text-on-surface font-semibold focus:outline-none cursor-pointer pr-4 appearance-none py-0.5"
-                            id="unitUsahaSelect">
+                            id="unitUsahaSelect"
+                            data-filter-select>
                         @foreach ($units as $unitKey => $unitName)
                             <option value="{{ $unitKey }}" {{ $selectedUnit === $unitKey ? 'selected' : '' }}>
                                 {{ $unitName }}
@@ -193,13 +194,15 @@
                     </div>
                     <div class="flex items-center gap-space-xs w-full sm:w-auto">
                         <select class="h-11 px-3 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none shadow-sm cursor-pointer w-full sm:w-auto"
-                                id="statusFilter">
+                                id="statusFilter"
+                                data-filter-select>
                             <option value="all">Semua Status</option>
                             <option value="aktif">Status: Aktif</option>
                             <option value="nonaktif">Status: Nonaktif</option>
                         </select>
                         <select class="h-11 px-3 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none shadow-sm cursor-pointer w-full sm:w-auto"
-                                id="kategoriFilter">
+                                id="kategoriFilter"
+                                data-filter-select>
                             <option value="all">Semua Golongan</option>
                             <option value="rt">Rumah Tangga (RT-1 / RT-2)</option>
                             <option value="niaga">Niaga &amp; Warung</option>
@@ -569,7 +572,7 @@
                     <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col justify-start">
                         <div class="flex items-center gap-2 text-primary font-body-semibold text-[13px] mb-1">
                             <span class="material-symbols-outlined text-[18px] text-secondary">lock_clock</span>
-                            <span>Proteksi Audit Trail</span>
+                            <span>Proteksi Riwayat Audit</span>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
                             Data pelanggan tidak dihapus permanen melainkan dinonaktifkan (<em>soft-disable</em>) agar tidak merusak konsistensi jejak riwayat invoice tahun lalu.

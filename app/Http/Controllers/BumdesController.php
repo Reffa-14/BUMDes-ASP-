@@ -21,7 +21,44 @@ class BumdesController extends Controller
 {
     public function create()
     {
-        return view('bumdes.create');
+        return view('bumdes.create', [
+            'nextKodeBumdes' => $this->nextKodeBumdes(),
+        ]);
+    }
+
+    /**
+     * Memeriksa ketersediaan username admin BUMDes secara langsung (AJAX).
+     */
+    public function checkUsername(Request $request)
+    {
+        $username = Str::lower(ltrim(trim((string) $request->query('username', '')), '@'));
+
+        if ($username === '' || ! preg_match('/^[a-zA-Z0-9._-]+$/', $username) || mb_strlen($username) > 50) {
+            return response()->json([
+                'valid' => false,
+                'available' => false,
+                'username' => $username,
+            ]);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'available' => ! DB::table('pengguna')->where('username', $username)->exists(),
+            'username' => $username,
+        ]);
+    }
+
+    /**
+     * Kode BUMDes berikutnya, dipakai untuk pratinjau di halaman registrasi.
+     */
+    private function nextKodeBumdes(): string
+    {
+        $lastNumber = (int) DB::table('bumdes')
+            ->pluck('kode_bumdes')
+            ->map(fn ($kode) => (int) preg_replace('/\D+/', '', (string) $kode))
+            ->max();
+
+        return 'BD' . str_pad((string) ($lastNumber + 1), 2, '0', STR_PAD_LEFT);
     }
 
     public function store(Request $request)
@@ -206,7 +243,7 @@ class BumdesController extends Controller
             $mailSent = true;
         } catch (Throwable $e) {
             report($e);
-            $mailWarning = 'Registrasi berhasil, tetapi email kredensial gagal dikirim. Periksa konfigurasi MAIL_* di server.';
+            $mailWarning = 'Registrasi berhasil, tetapi email berisi kredensial belum dapat dikirim. Silakan hubungi administrator sistem.';
         }
 
         $ringkasanAkun = collect($accounts)
@@ -218,8 +255,7 @@ class BumdesController extends Controller
 
         if ($mailSent) {
             if (config('mail.default') === 'log') {
-                $pesan .= " Email kredensial ditulis ke log aplikasi (MAIL_MAILER=log).";
-                $mailWarning = 'Email kredensial belum terkirim sungguhan karena MAIL_MAILER=log. Atur SMTP untuk pengiriman nyata.';
+                $mailWarning = 'Registrasi berhasil. Email berisi kredensial belum dapat dikirim; silakan hubungi administrator sistem.';
             } else {
                 $pesan .= " Kredensial telah dikirim ke {$validated['email']}.";
             }

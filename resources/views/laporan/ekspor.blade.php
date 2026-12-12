@@ -16,7 +16,7 @@
             </div>
             <h1 class="font-display-lg text-display-lg text-primary">Ekspor Laporan Keuangan &amp; Operasional</h1>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Unduh salinan resmi laporan akuntansi BUMDes berstandar SAK-ETAP dan regulasi Permendesa No. 3/2021 untuk bahan pertanggungjawaban Musyawarah Desa (Musdes). Seluruh angka ditarik langsung dari basis data transaksi, tagihan, dan jurnal.
+                Unduh salinan resmi laporan akuntansi BUMDes berstandar SAK-ETAP dan regulasi Permendesa No. 3/2021 untuk bahan pertanggungjawaban Musyawarah Desa (Musdes). Seluruh angka ditarik langsung dari data transaksi, tagihan, dan jurnal.
             </p>
         </div>
 
@@ -42,7 +42,7 @@
                         <span class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-primary font-bold text-caption">1</span>
                         <div>
                             <h2 class="font-headline-sm text-headline-sm text-primary">Jenis Dokumen Laporan</h2>
-                            <p class="font-caption text-caption text-on-surface-variant">Pilih format pembukuan yang akan di-generate oleh sistem</p>
+                            <p class="font-caption text-caption text-on-surface-variant">Pilih format pembukuan yang akan dibuat oleh sistem</p>
                         </div>
                     </div>
                     <span class="bg-secondary-container text-on-secondary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm">{{ count($reportOptions) }} Format Tersedia</span>
@@ -101,7 +101,7 @@
                     <!-- Unit Usaha Dropdown -->
                     <div class="flex flex-col space-y-space-xs">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" for="selectUnitUsaha">Cakupan Unit Usaha</label>
-                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectUnitUsaha" onchange="refreshPreview()">
+                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectUnitUsaha" data-filter-select onchange="refreshPreview()">
                             @foreach($unitOptions as $value => $label)
                                 <option value="{{ $value }}" {{ (string) $value === (string) $selectedUnit ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
@@ -111,7 +111,7 @@
                     <!-- Periode Laporan -->
                     <div class="flex flex-col space-y-space-xs">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" for="selectPeriode">Periode Laporan</label>
-                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectPeriode" onchange="refreshPreview()">
+                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectPeriode" data-filter-select onchange="refreshPreview()">
                             @foreach($periodeOptions as $value => $label)
                                 <option value="{{ $value }}" {{ (string) $value === (string) $selectedPeriod ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
@@ -143,7 +143,7 @@
                         <label class="flex items-center gap-space-sm cursor-pointer select-none">
                             <input checked id="checkCryptoHash" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" onchange="toggleHash(this.checked)" type="checkbox"/>
                             <div class="flex flex-col">
-                                <span class="font-body-semibold text-body-semibold text-on-surface">Sertakan Kode Hash Kriptografi Dokumen</span>
+                                <span class="font-body-semibold text-body-semibold text-on-surface">Sertakan Kode Verifikasi Dokumen</span>
                                 <span class="font-caption text-caption text-on-surface-variant">Mencegah pemalsuan angka laporan dan memastikan keabsahan saat sidang LPJ di hadapan BPD.</span>
                             </div>
                         </label>
@@ -241,15 +241,15 @@
                         </div>
                         <div>
                             <span class="font-caption text-caption text-on-surface-variant">Sifat Dokumen:</span>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block text-primary">Audited Read-Only</span>
+                            <span class="font-body-semibold text-body-semibold text-on-surface block text-primary">Terverifikasi &amp; Hanya Baca</span>
                         </div>
                         <div>
-                            <span class="font-caption text-caption text-on-surface-variant">Waktu Generate:</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Waktu Dibuat:</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface block" id="metaGeneratedAt">{{ $preview['meta']['generated_at'] }}</span>
                         </div>
                         <div>
-                            <span class="font-caption text-caption text-on-surface-variant">Sandi Hash Kripto:</span>
-                            <span class="font-caption text-caption font-mono text-secondary font-bold truncate block" id="metaHash">SHA-256: {{ $preview['meta']['hash'] }}</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Kode Verifikasi:</span>
+                            <span class="font-caption text-caption font-mono text-secondary font-bold truncate block" id="metaHash">Kode: {{ $preview['meta']['hash'] }}</span>
                         </div>
                     </div>
                 </div>
@@ -378,7 +378,7 @@
         </div>
         <div class="flex flex-col">
             <span class="font-body-semibold text-body-semibold text-on-primary" id="toastTitle">Menyiapkan Dokumen...</span>
-            <span class="font-caption text-caption text-primary-fixed-dim" id="toastDesc">Berkas resmi BUMDes sedang diproses oleh server desa.</span>
+            <span class="font-caption text-caption text-primary-fixed-dim" id="toastDesc">Berkas resmi BUMDes sedang disiapkan.</span>
         </div>
     </div>
 </div>
@@ -487,7 +487,7 @@
 
         document.getElementById('previewTitle').textContent = data.title;
         document.getElementById('previewPeriod').textContent = data.period_text;
-        document.getElementById('metaHash').textContent = 'SHA-256: ' + data.meta.hash;
+        document.getElementById('metaHash').textContent = 'Kode: ' + data.meta.hash;
         document.getElementById('metaGeneratedAt').textContent = data.meta.generated_at;
         document.getElementById('metaRowCount').textContent = data.meta.row_count + ' baris';
 

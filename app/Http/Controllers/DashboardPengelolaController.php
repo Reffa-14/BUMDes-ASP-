@@ -136,6 +136,7 @@ class DashboardPengelolaController extends Controller
             'margin_bersih' => number_format($marginBersih, 1, ',', '.') . '%',
             'alokasi_pades' => (int) round(max(0, $labaBersih) * 0.4),
             'volume_transaksi' => $current['volume'],
+            'total_transaksi' => (int) DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->count(),
             'void_terkoreksi' => $current['void'],
         ];
 
@@ -331,7 +332,7 @@ class DashboardPengelolaController extends Controller
                 'petugas' => $trx->pencatat_nama ?: 'Sistem',
                 'petugas_inisial' => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($trx->pencatat_nama ?: 'S', 0, 1)),
                 'petugas_badge' => $trx->jenis_arus === 'in' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary',
-                'status' => $trx->status === 'voided' ? 'Void' : 'Selesai',
+                'status' => $trx->status === 'voided' ? 'Dibatalkan' : 'Selesai',
             ];
         })->all();
     }
