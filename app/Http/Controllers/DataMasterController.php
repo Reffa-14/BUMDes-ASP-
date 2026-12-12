@@ -27,15 +27,89 @@ class DataMasterController extends Controller
 
     /**
      * Daftar unit usaha tersedia untuk pemilih konteks ruang data.
+     *
+     * Diambil dari tabel `unit_usaha` milik BUMDes yang sedang aktif agar
+     * pilihannya sama dengan halaman Unit Usaha BUMDes.
      */
     protected function availableUnits(): array
     {
-        return [
-            'pam' => 'PAM Tirta Sejahtera (Air Bersih)',
-            'sembako' => 'Toko Sembako Berkah (Retail)',
-            'wisata' => 'Ekowisata Sendang Geulis (Pariwisata)',
-            'traktor' => 'Sewa Traktor & Alsintan (Jasa Sewa)',
-        ];
+        $units = UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->where('status', 'aktif')
+            ->orderBy('id')
+            ->get();
+
+        $options = [];
+
+        foreach ($units as $unit) {
+            $kode = $this->unitKodeFor($unit);
+
+            if (! array_key_exists($kode, $options)) {
+                $options[$kode] = $unit->nama_unit . ' (' . $unit->kategori . ')';
+            }
+        }
+
+        return $options !== [] ? $options : ['pam' => 'Belum ada unit usaha aktif'];
+    }
+
+    /**
+     * Kode unit yang dipakai view kompatibilitas master_* (`pam` atau `unit-{id}`).
+     */
+    protected function unitKodeFor(UnitUsaha $unit): string
+    {
+        return $unit->kategori === 'Air Bersih' ? 'pam' : 'unit-' . $unit->id;
+    }
+
+    /**
+     * Resolusi unit usaha dari kode kontekstual tanpa mewajibkan tenant.
+     */
+    protected function unitIdForKode(string $unitKode): ?int
+    {
+        $query = UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->where('status', 'aktif');
+
+        if (preg_match('/^unit-(\d+)$/', $unitKode, $match)) {
+            $id = (clone $query)->whereKey((int) $match[1])->value('id');
+
+            return $id !== null ? (int) $id : null;
+        }
+
+        if ($unitKode === 'pam') {
+            $id = (clone $query)->where('kategori', 'Air Bersih')->orderBy('id')->value('id');
+
+            return $id !== null ? (int) $id : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Unit usaha yang memiliki template layanan untuk kode unit Data Master.
+     */
+    protected function templateUnitId(string $unitKode): ?int
+    {
+        return $this->unitIdForKode($unitKode);
+    }
+
+    /**
+     * Prefiks kode entitas master untuk unit terpilih.
+     */
+    protected function kodePrefixFor(int $unitId): string
+    {
+        $unit = UnitUsaha::query()->find($unitId);
+
+        if ($unit === null) {
+            return 'TRT';
+        }
+
+        if ($unit->kategori === 'Air Bersih') {
+            return 'TRT';
+        }
+
+        $prefix = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', (string) $unit->kode_unit) ?? '');
+
+        return $prefix !== '' ? $prefix : 'UNIT';
     }
 
     /**
@@ -77,10 +151,11 @@ class DataMasterController extends Controller
     public function index(Request $request): View
     {
         $units = $this->availableUnits();
-        $selectedUnit = array_key_exists($request->query('unit'), $units)
-            ? $request->query('unit')
-            : 'pam';
-        $selectedUnitLabel = $units[$selectedUnit];
+        $requestedUnit = (string) $request->query('unit');
+        $selectedUnit = array_key_exists($requestedUnit, $units)
+            ? $requestedUnit
+            : (array_key_first($units) ?? 'pam');
+        $selectedUnitLabel = $units[$selectedUnit] ?? 'Unit Usaha';
         $selectedUnitShortName = trim(explode('(', $selectedUnitLabel)[0]);
 
         $activeTab = in_array($request->query('tab'), ['pelanggan', 'produk', 'layanan'], true)
@@ -111,14 +186,19 @@ class DataMasterController extends Controller
             : 0;
 
         // Generate ID otomatis berikutnya untuk modal pendaftaran pelanggan, produk, layanan
+        $selectedUnitId = $this->unitIdForKode($selectedUnit);
+        $kodePrefix = $this->kodePrefixFor((int) $selectedUnitId);
+
         $nextPelangganNum = str_pad((string) (($pelanggans->max('id') ?? 0) + 1), 3, '0', STR_PAD_LEFT);
-        $nextKodePelanggan = "CUST-TRT-{$nextPelangganNum}";
+        $nextKodePelanggan = "CUST-{$kodePrefix}-{$nextPelangganNum}";
 
         $nextProdukNum = str_pad((string) (($produks->max('id') ?? 0) + 1), 3, '0', STR_PAD_LEFT);
-        $nextKodeProduk = "PRD-PAM-{$nextProdukNum}";
+        $nextKodeProduk = "PRD-{$kodePrefix}-{$nextProdukNum}";
 
         $nextLayananNum = str_pad((string) (($layanans->max('id') ?? 0) + 1), 2, '0', STR_PAD_LEFT);
-        $nextKodeLayanan = "SRV-PAM-{$nextLayananNum}";
+        $nextKodeLayanan = "SRV-{$kodePrefix}-{$nextLayananNum}";
+
+        $sopUnitId = $this->templateUnitId($selectedUnit);
 
         return view('data-master.index', compact(
             'units',
@@ -132,7 +212,8 @@ class DataMasterController extends Controller
             'stats',
             'nextKodePelanggan',
             'nextKodeProduk',
-            'nextKodeLayanan'
+            'nextKodeLayanan',
+            'sopUnitId'
         ));
     }
 
@@ -164,7 +245,7 @@ class DataMasterController extends Controller
         $bumdesId = Tenant::requireId();
 
         $nextId = (int) Pelanggan::query()->where('bumdes_id', $bumdesId)->max('pelanggan_id') + 1;
-        $kodePelanggan = 'CUST-TRT-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
+        $kodePelanggan = 'CUST-' . $this->kodePrefixFor($unitId) . '-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
 
         $namaPelanggan = trim($validated['nama_pelanggan']);
 
@@ -433,24 +514,20 @@ class DataMasterController extends Controller
     {
         $bumdesId = Tenant::requireId();
 
-        $kategori = match ($unitKode) {
-            'sembako' => 'Perdagangan',
-            'wisata' => 'Pariwisata',
-            'traktor' => 'Penyewaan',
-            'pam' => 'Air Bersih',
-            default => null,
-        };
-
-        $query = UnitUsaha::query()->where('bumdes_kode', Tenant::code());
-
-        if ($kategori !== null) {
-            $query->where('kategori', $kategori);
-        }
-
-        $id = $query->value('id');
+        $id = $this->unitIdForKode($unitKode);
 
         if ($id !== null) {
-            return (int) $id;
+            return $id;
+        }
+
+        $fallback = UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->where('status', 'aktif')
+            ->orderBy('id')
+            ->value('id');
+
+        if ($fallback !== null) {
+            return (int) $fallback;
         }
 
         return (int) DB::table('unit_usaha')
@@ -484,7 +561,11 @@ class DataMasterController extends Controller
      */
     public function export(Request $request, string $format): \Symfony\Component\HttpFoundation\Response
     {
-        $unitKode = $request->query('unit', 'pam');
+        $units = $this->availableUnits();
+        $requestedUnit = (string) $request->query('unit');
+        $unitKode = array_key_exists($requestedUnit, $units)
+            ? $requestedUnit
+            : (array_key_first($units) ?? 'pam');
         $pelanggans = $this->getPelanggans($unitKode);
 
         if ($format === 'xlsx' || $format === 'csv') {
@@ -555,27 +636,33 @@ class DataMasterController extends Controller
         }
 
         // Format cetak Buku Induk Pelanggan siap simpan PDF
+        $selectedUnitLabel = $units[$unitKode] ?? 'Unit Usaha';
+        $unitPrefix = $this->kodePrefixFor((int) $this->unitIdForKode($unitKode));
+
         $html = view('data-master.index', [
-            'units' => $this->availableUnits(),
+            'units' => $units,
             'selectedUnit' => $unitKode,
-            'selectedUnitLabel' => $this->availableUnits()[$unitKode] ?? 'PAM Tirta Sejahtera (Air Bersih)',
-            'selectedUnitShortName' => 'PAM Tirta Sejahtera',
+            'selectedUnitLabel' => $selectedUnitLabel,
+            'selectedUnitShortName' => trim(explode('(', $selectedUnitLabel)[0]),
             'activeTab' => 'pelanggan',
             'pelanggans' => $pelanggans,
             'produks' => $this->getProduks($unitKode),
             'layanans' => $this->getLayanans($unitKode),
             'stats' => [
-                'total_pelanggan' => 420,
-                'pelanggan_aktif' => 408,
-                'meteran_terverifikasi' => 415,
-                'total_produk' => 38,
-                'total_layanan' => 12,
-                'total_katalog' => 50,
-                'rasio_aktif' => 97.1,
+                'total_pelanggan' => $pelanggans->count(),
+                'pelanggan_aktif' => $pelanggans->where('status', 'aktif')->count(),
+                'meteran_terverifikasi' => $pelanggans->count(),
+                'total_produk' => $this->getProduks($unitKode)->count(),
+                'total_layanan' => $this->getLayanans($unitKode)->count(),
+                'total_katalog' => $this->getProduks($unitKode)->count() + $this->getLayanans($unitKode)->count(),
+                'rasio_aktif' => $pelanggans->count() > 0
+                    ? round(($pelanggans->where('status', 'aktif')->count() / $pelanggans->count()) * 100, 1)
+                    : 0,
             ],
-            'nextKodePelanggan' => 'CUST-TRT-006',
-            'nextKodeProduk' => 'PRD-PAM-004',
-            'nextKodeLayanan' => 'SRV-PAM-04',
+            'nextKodePelanggan' => 'CUST-' . $unitPrefix . '-001',
+            'nextKodeProduk' => 'PRD-' . $unitPrefix . '-001',
+            'nextKodeLayanan' => 'SRV-' . $unitPrefix . '-01',
+            'sopUnitId' => $this->unitIdForKode($unitKode),
         ])->render();
 
         return response($html);

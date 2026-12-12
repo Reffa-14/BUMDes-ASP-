@@ -20,7 +20,7 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
         <div class="flex flex-col space-y-space-xs">
             <div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-                <a href="{{ route('dashboard-pengelola') }}" class="hover:text-primary transition-colors">Beranda</a>
+                <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="hover:text-primary transition-colors">Beranda</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <a href="{{ route('unit-usaha.index') }}" class="hover:text-primary transition-colors">Operasional</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
@@ -274,15 +274,27 @@
                             <td class="py-4 px-4 text-center js-action-cell">
                                 <div class="flex items-center justify-center gap-1.5">
                                     @if($inv['status_code'] === 'LUNAS')
-                                        <button
-                                            class="h-8 px-2.5 rounded-lg bg-surface-container hover:bg-secondary-container text-secondary font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1"
-                                            onclick="showReceiptToast('{{ $inv['invoice_no'] }}', '{{ addslashes($inv['customer_name']) }}')"
-                                            title="{{ $inv['is_subsidi'] ? 'Cetak Bukti Subsidi' : 'Cetak Kuitansi Resmi' }}"
-                                            type="button"
-                                        >
-                                            <span class="material-symbols-outlined text-[16px]">{{ $inv['is_subsidi'] ? 'receipt' : 'print' }}</span>
-                                            <span>{{ $inv['is_subsidi'] ? 'Bukti' : 'Kuitansi' }}</span>
-                                        </button>
+                                        @if($inv['kuitansi_url'])
+                                            <a href="{{ $inv['kuitansi_url'] }}"
+                                               class="h-8 px-2.5 rounded-lg bg-surface-container hover:bg-secondary-container text-secondary font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1"
+                                               title="{{ $inv['is_subsidi'] ? 'Cetak Bukti Subsidi' : 'Cetak Kuitansi Resmi' }}"
+                                               target="_blank"
+                                               rel="noopener"
+                                            >
+                                                <span class="material-symbols-outlined text-[16px]">{{ $inv['is_subsidi'] ? 'receipt' : 'print' }}</span>
+                                                <span>{{ $inv['is_subsidi'] ? 'Bukti' : 'Kuitansi' }}</span>
+                                            </a>
+                                        @else
+                                            <button
+                                                class="h-8 px-2.5 rounded-lg bg-surface-container text-outline font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1 cursor-not-allowed"
+                                                title="Kuitansi transaksi belum tersedia untuk tagihan ini"
+                                                type="button"
+                                                disabled
+                                            >
+                                                <span class="material-symbols-outlined text-[16px]">{{ $inv['is_subsidi'] ? 'receipt' : 'print' }}</span>
+                                                <span>{{ $inv['is_subsidi'] ? 'Bukti' : 'Kuitansi' }}</span>
+                                            </button>
+                                        @endif
                                     @elseif($inv['status_code'] === 'MENUNGGAK')
                                         <button
                                             class="h-8 px-2.5 rounded-lg bg-error hover:bg-error/90 text-on-error font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1"
@@ -355,7 +367,7 @@
 
             <div class="flex items-center gap-space-sm self-stretch lg:self-auto justify-end">
                 <a class="h-10 px-4 rounded-lg bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all text-sm" href="{{ route('jurnal-otomatis.index') }}">
-                    <span>Audit Log Kas &amp; Jurnal</span>
+                    <span>Jurnal Otomatis Kas &amp; Pendapatan</span>
                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
             </div>
@@ -501,10 +513,6 @@
         document.getElementById('detail-modal').classList.add('hidden');
     }
 
-    function showReceiptToast(invoiceNo, custName) {
-        alert(`Mencetak Kuitansi Resmi untuk ${invoiceNo} (${custName}).`);
-    }
-
     async function handlePaymentSubmit(event) {
         event.preventDefault();
         const invoiceNo = document.getElementById('input-invoice-no').value;
@@ -570,7 +578,13 @@
                     statusCell.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Lunas</span>`;
                 }
                 if (actionCell) {
-                    actionCell.innerHTML = `<div class="flex items-center justify-center gap-1.5"><button class="h-8 px-2.5 rounded-lg bg-surface-container hover:bg-secondary-container text-secondary font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1" onclick="showReceiptToast('${invoiceNo}', '${data.invoice.customer_name}')" title="Cetak Kuitansi Resmi" type="button"><span class="material-symbols-outlined text-[16px]">print</span><span>Kuitansi</span></button></div>`;
+                    const kuitansiUrl = data.invoice.kuitansi_url;
+                    const label = data.invoice.is_subsidi ? 'Bukti' : 'Kuitansi';
+                    const icon = data.invoice.is_subsidi ? 'receipt' : 'print';
+
+                    actionCell.innerHTML = kuitansiUrl
+                        ? `<div class="flex items-center justify-center gap-1.5"><a href="${kuitansiUrl}" target="_blank" rel="noopener" class="h-8 px-2.5 rounded-lg bg-surface-container hover:bg-secondary-container text-secondary font-label-sm text-label-sm font-semibold transition-all shadow-sm flex items-center gap-1" title="Cetak ${label} Resmi"><span class="material-symbols-outlined text-[16px]">${icon}</span><span>${label}</span></a></div>`
+                        : `<div class="flex items-center justify-center gap-1.5"><button class="h-8 px-2.5 rounded-lg bg-surface-container text-outline font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1 cursor-not-allowed" title="Kuitansi transaksi belum tersedia" type="button" disabled><span class="material-symbols-outlined text-[16px]">${icon}</span><span>${label}</span></button></div>`;
                 }
             }
         } catch (err) {
